@@ -1,0 +1,44 @@
+首先，传参方法的URL中要利用encodeURI方法对中文(eg:aac003/姓名)进行转码：
+function viewDetail(index){
+ try{        
+ if($("#aac001").val() == "" || $("#aac001").val() == -1  ) { 
+     alert("请先选择正确的人员！");  
+     return ;      
+ } 
+ var aac001 = $("#aac001").val();
+ var aac002 = $("#aac002").val();
+ var aac003 = $("#aac003").val();
+ var aac003v = encodeURI(aac003);
+ var param = "aac002=" + aac002+"&aac001="+aac001+"&aac003="+aac003v;
+ popupDialog({
+ url: rootPath + "/commbiz/testAction!testQuery.action?"     + param,
+ onClosed: function() { 
+     var ret = this.returnValue; 
+ }  }, 600, 1200); 
+ } catch(ex){ 
+     alert(ex.message);
+ } 
+ }
+ 然后再testQuery.action对应的jsp进行接收：
+ <% 
+ String aac001s = "";
+ String aac002s = "";
+ String aac003s = "";
+ if (request.getParameter("aac001") != null && !"".equals(request.getParameter("aac001"))) {
+     aac001s = request.getParameter("aac001");
+ }
+ if (request.getParameter("aac002") != null && !"".equals(request.getParameter("aac002"))) {
+     aac002s = request.getParameter("aac002"); 
+ } 
+ if (request.getParameter("aac003") != null && !"".equals(request.getParameter("aac003"))) {
+     aac003s = request.getParameter("aac003"); //注：此处要传入%E9%A9%AC%E5%A5%95%E6%A6%这种编码，若debug模式得到的aac003s的值为中文名字，则换成以下这种写法。  
+     //aac003s = new String(request.getParameter("aac003").getBytes("iso-8859-1"),"GBK"); 
+ }%>
+ 最后在jsp加载的function中给获取的值赋值：
+ <script type="text/javascript">
+ $(function(){
+     $("#aac002").val('<%=aac002s%>') ;
+     $("#aac001").val('<%=aac001s%>') ;
+     $("#aac003").val('<%=aac003s%>') ;
+ });
+ </script>
