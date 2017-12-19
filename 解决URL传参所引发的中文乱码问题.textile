@@ -35,6 +35,7 @@ function viewDetail(index){
      //aac003s = new String(request.getParameter("aac003").getBytes("iso-8859-1"),"GBK"); 
  }%>
  最后在jsp加载的function中给获取的值赋值：
+<pre><code>
  <script type="text/javascript">
  $(function(){
      $("#aac002").val('<%=aac002s%>') ;
@@ -42,3 +43,4 @@ function viewDetail(index){
      $("#aac003").val('<%=aac003s%>') ;
  });
  </script>
+</code></pre>
