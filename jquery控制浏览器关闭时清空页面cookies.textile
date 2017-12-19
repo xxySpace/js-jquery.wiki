@@ -38,6 +38,7 @@ $.removeCookie = function (key, options) {
 　　平台支持： 
 　　　IE4+/Win, Mozilla 1.7a+, Netscape 7.2+, Firefox0.9+ 
 jsp代码示例1：
+<pre><code>
   <head>   
   <meta http-equiv="Content-Type" content="text/html; charset=gb2312" />   
   <title>onbeforeunload测试</title>   
@@ -50,8 +51,9 @@ jsp代码示例1：
   <body onbeforeunload="checkLeave()">   
   </body>   
   </html>
-  
+</code></pre>
 jsp代码示例2：
+<pre><code>
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">  
 <HTML>  
  <HEAD>  
@@ -74,8 +76,9 @@ jsp代码示例2：
    <p> 点击关闭按钮  监听</p>  
 </BODY>  
 </HTML>
-
+</code></pre>
 另外，在此拓展一个判断页面是否真的关闭和刷新的方法：
+<pre><code>
 window.onbeforeunload=function (){   
     alert("===onbeforeunload===");   
   if(event.clientX>document.body.clientWidth && event.clientY < 0 || event.altKey){   
@@ -84,4 +87,4 @@ window.onbeforeunload=function (){
     alert("你正在刷新页面");   
   }   
 }   
-
+</code></pre>
