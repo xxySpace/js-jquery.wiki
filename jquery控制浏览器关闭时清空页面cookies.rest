@@ -6,7 +6,9 @@ $.removeCookie = function (key, options) {
 		if ($.cookie(key) === undefined) {
 			return false;
 		}
+
 		// Must not alter options, thus extending a fresh object...
+
 		$.cookie(key, '', $.extend({}, options, { expires: -1 }));
 		return !$.cookie(key);
 	};
@@ -25,35 +27,37 @@ $.removeCookie = function (key, options) {
 　　　事件触发的时候弹出一个有确定和取消的对话框，确定则离开页面，取消则继续待在本页。handler可以设一个返回值作为该对话框的显示文本。 
 
 　　触发于： 
-　　　1·关闭浏览器窗口 
-　　　2·通过地址栏或收藏夹前往其他页面的时候 
-　　　3·点击返回，前进，刷新，主页其中一个的时候 
-　　　4·点击 一个前往其他页面的url连接的时候 
-　　　5·调用以下任意一个事件的时候：click，document write，document open，document close，window close ，window navigate ，window NavigateAndFind,location replace,location reload,form submit. 
-　　　6·当用window open打开一个页面，并把本页的window的名字传给要打开的页面的时候。 
-　　　7·重新赋予location.href的值的时候。 
+　　　1·关闭浏览器窗口 ；
+　　　2·通过地址栏或收藏夹前往其他页面的时候 ；
+　　　3·点击返回，前进，刷新，主页其中一个的时候 ；
+　　　4·点击 一个前往其他页面的url连接的时候 ；
+　　　5·调用以下任意一个事件的时候：click，document write，document open，document close，window close ，window navigate ，window NavigateAndFind,location replace,location reload,form submit；
+　　　6·当用window open打开一个页面，并把本页的window的名字传给要打开的页面的时候； 
+　　　7·重新赋予location.href的值的时候；
 　　　8·通过input type=”submit”按钮提交一个具有指定action的表单的时候。 
+
 　　可以用在以下元素： 
-　　　BODY, FRAMESET, window 
+　　　BODY, FRAMESET, window 。
+
 　　平台支持： 
-　　　IE4+/Win, Mozilla 1.7a+, Netscape 7.2+, Firefox0.9+ 
+　　　IE4+/Win, Mozilla 1.7a+, Netscape 7.2+, Firefox0.9+ 。
+
 jsp代码示例1：
-<pre><code>
+  <html>
   <head>   
   <meta http-equiv="Content-Type" content="text/html; charset=gb2312" />   
   <title>onbeforeunload测试</title>   
   <script>   
     function checkLeave(){   
-　   event.returnValue="确定离开当前页面吗？";   
+　      event.returnValue="确定离开当前页面吗？";   
     }   
   </script>   
   </head>   
   <body onbeforeunload="checkLeave()">   
   </body>   
   </html>
-</code></pre>
 jsp代码示例2：
-<pre><code>
+
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">  
 <HTML>  
  <HEAD>  
@@ -76,9 +80,9 @@ jsp代码示例2：
    <p> 点击关闭按钮  监听</p>  
 </BODY>  
 </HTML>
-</code></pre>
+
 另外，在此拓展一个判断页面是否真的关闭和刷新的方法：
-<pre><code>
+
 window.onbeforeunload=function (){   
     alert("===onbeforeunload===");   
   if(event.clientX>document.body.clientWidth && event.clientY < 0 || event.altKey){   
@@ -86,5 +90,4 @@ window.onbeforeunload=function (){
   }else{   
     alert("你正在刷新页面");   
   }   
-}   
-</code></pre>
+}  
