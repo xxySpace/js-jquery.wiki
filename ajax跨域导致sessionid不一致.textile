@@ -1,0 +1,76 @@
+近期开发过程中发现，ajax跨域时sessionid改变，导致获取不到存在sessionid中的值。比如用户登录之后存在sessionid中的用户信息。
+首先登录成功后在cocontroller中引入HttpServletRequest，然后将登录信息存在session中，代码如下：
+<pre><code>
+        //将登录凭证加入到用户登录成功的session内
+        this.httpServletRequest.getSession().setAttribute("IS_LOGIN", true);
+        this.httpServletRequest.getSession().setAttribute("LOGIN_USER", userModel);
+</code></pre>
+
+然后在业务进行的时候通过httpServletRequest.getSession().getAttribute("IS_LOGIN")去获取登录信息，这时候发现httpServletRequest.getSession().getId()和之前用户登录时的不是同一个。于是继续修改程序，发现可以通过Ajax请求设置xhrFields的withCredentials为true实现跨域访问。代码如下：
+html:
+<pre><code>
+$("#createOrder").on("click", function () {
+            $.ajax({
+                type: "POST",
+                contentType: "application/x-www-form-urlencoded",
+                url: "http://localhost:8080/order/createorder",
+                data: {
+                    "itemId": g_itemVo.id,
+                    "amount": 1,
+                    "promoId":g_itemVo.promoId
+                },
+                xhrFields: {withCredentials: true},
+                async: false,
+                success: function (data) {
+                    if (data.status == "success") {
+                        var index = parent.layer.getFrameIndex(window.name);//获取当前弹出层的层级
+                        window.parent.location.reload();//刷新父页面
+                        parent.layer.close(index);//关闭弹出层
+                    } else {
+                        alert("下单失败，原因为" + data.data.errMsg);
+                        if (data.data.errCode == 20003) {
+                            var index = parent.layer.getFrameIndex(window.name);
+                            window.parent.location.href = "login.html";//跳转登录页面
+                            parent.layer.close(index);
+                        }
+                    }
+                },
+                error: function (data) {
+                    alert("下单失败，原因为" + data.responseText);
+                }
+            });
+        });
+    });
+</code></pre>
+然后controller层添加注解@CrossOrigin(allowCredentials = "true", origins = {"*"})
+controller:
+<pre><code>
+@Controller("order")
+@RequestMapping("/order")
+@CrossOrigin(allowCredentials = "true", origins = {"*"})
+public class OrderController extends BaseController {
+    @Autowired
+    private OrderService orderService;
+
+    @Autowired
+    private HttpServletRequest httpServletRequest;
+
+    @RequestMapping(value = "/createorder", method = {RequestMethod.POST}, consumes = {CONTENT_TYPE_FORMED})
+    @ResponseBody
+    public CommonRetrunType createOrder(@RequestParam(name = "itemId") Integer itemId,
+                                        @RequestParam(name = "amount") Integer amount,
+                                        @RequestParam(name = "promoId", required = false) Integer promoId) throws BusinessException {
+        Boolean isLogin = (Boolean) httpServletRequest.getSession().getAttribute("IS_LOGIN");
+        if (null == isLogin || !isLogin.booleanValue()) {
+            throw new BusinessException(EmBusinessError.USER_NOT_LOGIN, "用户未登录，不能下单");
+        }
+        //获取用户登录信息
+        UserModel userModel = (UserModel) httpServletRequest.getSession().getAttribute("LOGIN_USER");
+
+        //封装service请求用来下单
+        OrderModel orderModel = orderService.createOrder(userModel.getId(), itemId, promoId, amount);
+
+        return CommonRetrunType.create(null);
+    }
+}
+</code></pre>
