@@ -3,6 +3,7 @@
 官方解释：async. 默认是true，即为异步方式，$.Ajax执行后，会继续执行ajax后面的脚本，直到服务器端返回数据后，触发$.Ajax里的success方法，这时候执行的是两个线程。若要将其设置为false，则所有的请求均为同步请求，在没有返回值之前，同步请求将锁住浏览器，用户其它操作必须等待请求完成才可以执行。
 所以设置async: false
 修复后的ajax如下：
+<pre><code>
 $("#createOrder").on("click", function () {
             $.ajax({
                 type: "POST",
@@ -34,6 +35,7 @@ $("#createOrder").on("click", function () {
                 }
             });
         });
+</code></pre>
 拓展：
 在设置了async: false的前提下，如果想在jquery的ajax方法的success中使用return来结束程序，结束的只是success这个方法，也就是说success中的return的作用范围只是success；
 如果要想在success中使用return结束整个js函数，需要在最外面的方法体内定义一个全局的变量，var isOver = true;在success中如果满足条件就将isOver置为false。在ajax方法体外通过全局变量isOver的值来决定js函数是否return，
