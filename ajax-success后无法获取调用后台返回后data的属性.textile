@@ -1,0 +1,39 @@
+现有如下逻辑（修复后的），（修复前）发现在调用后台success后，无法获取data的值，更直接的说是无法执行success的function方法。
+经网上查找和验证后，发现是async属性没有设置。
+官方解释：async. 默认是true，即为异步方式，$.Ajax执行后，会继续执行ajax后面的脚本，直到服务器端返回数据后，触发$.Ajax里的success方法，这时候执行的是两个线程。若要将其设置为false，则所有的请求均为同步请求，在没有返回值之前，同步请求将锁住浏览器，用户其它操作必须等待请求完成才可以执行。
+所以设置async: false
+修复后的ajax如下：
+$("#createOrder").on("click", function () {
+            $.ajax({
+                type: "POST",
+                contentType: "application/x-www-form-urlencoded",
+                url: "http://localhost:8080/order/createorder",
+                data: {
+                    "itemId": g_itemVo.id,
+                    "amount": 1,
+                    "promoId": g_itemVo.promoId
+                },
+                xhrFields: {withCredentials: true},
+                async: false,
+                success: function (data) {
+                    if (data.status == "success") {
+                        var index = parent.layer.getFrameIndex(window.name);//获取当前弹出层的层级
+                        window.parent.location.reload();//刷新父页面
+                        parent.layer.close(index);//关闭弹出层
+                    } else {
+                        alert("下单失败，原因为" + data.data.errMsg);
+                        if (data.data.errCode == 20003) {
+                            var index = parent.layer.getFrameIndex(window.name);
+                            window.parent.location.href = "login.html";//跳转登录页面
+                            parent.layer.close(index);
+                        }
+                    }
+                },
+                error: function (data) {
+                    alert("下单失败，原因为" + data.responseText);
+                }
+            });
+        });
+拓展：
+在设置了async: false的前提下，如果想在jquery的ajax方法的success中使用return来结束程序，结束的只是success这个方法，也就是说success中的return的作用范围只是success；
+如果要想在success中使用return结束整个js函数，需要在最外面的方法体内定义一个全局的变量，var isOver = true;在success中如果满足条件就将isOver置为false。在ajax方法体外通过全局变量isOver的值来决定js函数是否return，
